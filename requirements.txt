@@ -1,0 +1,9 @@
+flask
+tensorflow
+numpy
+pillow
+opencv-python
+werkzeug
+flask-login
+flask-bcrypt
+matplotlib

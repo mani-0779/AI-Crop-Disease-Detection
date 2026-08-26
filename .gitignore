@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Uploaded images
+uploads/
+
+# Dataset
+dataset/
+
+# Secrets
+.env
+
+# Keras files
+*.keras
+
+# Trained model
+model.h5
