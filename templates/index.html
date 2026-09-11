@@ -1,19 +1,286 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="app-card">
+<!-- ===================== NAVBAR ===================== -->
+<header class="nav" id="top">
+    <div class="nav__inner">
+        <a href="#top" class="brand" aria-label="Crop Disease AI home">
+            <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 4 13V8a7 7 0 0 1 14 0"></path>
+                    <path d="M11 20c0-6 3-9 9-10"></path>
+                    <path d="M11 20v-6"></path>
+                </svg>
+            </span>
+            <span class="brand__text">Crop Disease <strong>AI</strong></span>
+        </a>
 
-    <h1>🌾 Smart Crop Doctor</h1>
-    <p class="tagline">AI Powered Crop Disease Detection & Treatment</p>
+        <nav class="nav__links" id="navLinks" aria-label="Primary">
+            <a href="#top">Home</a>
+            <a href="#detect">Disease Detection</a>
+            <a href="#how">How It Works</a>
+            <a href="#about">About</a>
+            <a href="#detect" class="nav__cta">Detect Disease</a>
+        </nav>
 
-    <form id="uploadForm" enctype="multipart/form-data">
-        <input type="file" id="fileInput" name="file" accept="image/*" required>
-        <button type="submit">🔍 Analyze Crop</button>
-    </form>
+        <button class="nav__toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
 
-    <div id="result"></div>
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__grid">
+        <div class="hero__copy">
+            <span class="pill">
+                <span class="pill__dot" aria-hidden="true"></span>
+                AI-powered plant pathology
+            </span>
+            <h1>Protect Your Crops<br>with <span class="grad">AI</span></h1>
+            <p class="lede">
+                Upload a photo of a crop leaf and let our deep-learning model identify
+                the disease in seconds &mdash; complete with treatment, prevention,
+                and fertilizer guidance to help your plants thrive.
+            </p>
+            <div class="hero__actions">
+                <a href="#detect" class="btn btn--primary">Detect Disease</a>
+                <a href="#how" class="btn btn--ghost">How It Works</a>
+            </div>
+            <ul class="hero__stats">
+                <li><strong>&lt; 5s</strong><span>Analysis time</span></li>
+                <li><strong>Vision</strong><span>Deep learning</span></li>
+                <li><strong>Free</strong><span>Educational tool</span></li>
+            </ul>
+        </div>
 
-</div>
+        <div class="hero__visual">
+            <div class="scan-card">
+                <img src="/static/images/hero-leaf.png" alt="Close-up of a healthy green crop leaf with dew droplets">
+                <div class="scan-line" aria-hidden="true"></div>
+                <div class="scan-chip scan-chip--tl" aria-hidden="true">Analyzing&hellip;</div>
+                <div class="scan-chip scan-chip--br" aria-hidden="true">
+                    <span class="scan-chip__dot"></span> Model ready
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== DISEASE DETECTION ===================== -->
+<section class="section" id="detect">
+    <div class="section__head">
+        <span class="eyebrow">Disease Detection</span>
+        <h2>Upload a leaf, get a diagnosis</h2>
+        <p>Drag &amp; drop a clear photo of a single leaf. Well-lit, focused images give the best results.</p>
+    </div>
+
+    <div class="detect">
+        <!-- Upload panel -->
+        <form id="uploadForm" class="uploader" enctype="multipart/form-data" novalidate>
+            <label id="dropZone" for="fileInput" class="dropzone" tabindex="0" role="button"
+                   aria-label="Upload leaf image. Drag and drop or press Enter to browse.">
+                <input type="file" id="fileInput" name="file" accept="image/*" hidden required>
+
+                <div class="dropzone__empty" id="dzEmpty">
+                    <span class="dropzone__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4"></path>
+                            <path d="m7 9 5-5 5 5"></path>
+                            <path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"></path>
+                        </svg>
+                    </span>
+                    <p class="dropzone__title">Upload Leaf Image</p>
+                    <p class="dropzone__hint">Drag &amp; drop here, or <span class="link">browse</span></p>
+                    <p class="dropzone__formats">JPG, PNG or WEBP &middot; up to 10&nbsp;MB</p>
+                </div>
+
+                <div class="dropzone__preview" id="dzPreview" hidden>
+                    <img id="previewImg" alt="Selected leaf preview">
+                    <button type="button" class="preview__remove" id="removeBtn" aria-label="Remove selected image">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    </button>
+                    <span class="preview__name" id="fileName"></span>
+                </div>
+            </label>
+
+            <p class="field-error" id="fieldError" role="alert" hidden></p>
+
+            <button type="submit" id="detectBtn" class="btn btn--primary btn--block" disabled>
+                <span class="btn__label">Detect Disease</span>
+                <span class="spinner" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <!-- Result panel -->
+        <div class="result" id="resultPanel" aria-live="polite">
+            <div class="result__placeholder" id="resultPlaceholder">
+                <span class="result__ph-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </span>
+                <p>Your diagnosis will appear here once you analyze an image.</p>
+            </div>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section class="section section--muted" id="how">
+    <div class="section__head">
+        <span class="eyebrow">How It Works</span>
+        <h2>From photo to plan in four steps</h2>
+    </div>
+    <ol class="steps">
+        <li class="step">
+            <span class="step__num">1</span>
+            <h3>Upload Image</h3>
+            <p>Take or select a clear photo of the affected crop leaf.</p>
+        </li>
+        <li class="step">
+            <span class="step__num">2</span>
+            <h3>AI Analysis</h3>
+            <p>Our computer-vision model examines patterns, color, and texture.</p>
+        </li>
+        <li class="step">
+            <span class="step__num">3</span>
+            <h3>Disease Detection</h3>
+            <p>The most likely condition is identified with a confidence score.</p>
+        </li>
+        <li class="step">
+            <span class="step__num">4</span>
+            <h3>Treatment Guidance</h3>
+            <p>Get treatment, prevention, and fertilizer suggestions instantly.</p>
+        </li>
+    </ol>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section class="section" id="features">
+    <div class="section__head">
+        <span class="eyebrow">Features</span>
+        <h2>Everything you need in one scan</h2>
+    </div>
+    <div class="cards">
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#129516;</span>
+            <h3>AI Disease Detection</h3>
+            <p>Deep-learning classification trained on crop-leaf imagery.</p>
+        </article>
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#128247;</span>
+            <h3>Image Analysis</h3>
+            <p>Reads visual symptoms directly from your uploaded photo.</p>
+        </article>
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#128200;</span>
+            <h3>Confidence Score</h3>
+            <p>See how certain the model is about each prediction.</p>
+        </article>
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#128137;</span>
+            <h3>Treatment Guidance</h3>
+            <p>Actionable steps to address the detected condition.</p>
+        </article>
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#128737;</span>
+            <h3>Prevention Tips</h3>
+            <p>Reduce the risk of recurrence with practical advice.</p>
+        </article>
+        <article class="card">
+            <span class="card__ico" aria-hidden="true">&#127793;</span>
+            <h3>Fertilizer Guidance</h3>
+            <p>Nutrient suggestions to support recovery and growth.</p>
+        </article>
+    </div>
+</section>
+
+<!-- ===================== SUPPORTED CROPS / DISEASES ===================== -->
+<section class="section section--muted" id="supported">
+    <div class="section__head">
+        <span class="eyebrow">Supported Categories</span>
+        <h2>What the model can recognize</h2>
+        <p>
+            This tool reports whichever disease categories your trained model was
+            built on. It never invents a result &mdash; every prediction comes
+            straight from the model&apos;s output.
+        </p>
+    </div>
+    <!--
+        NOTE: These chips are placeholders describing your model's actual classes.
+        Replace the text below with the exact class labels from your model
+        (e.g. the entries in your class_names / labels list). Do not add
+        categories your model was not trained on.
+    -->
+    <div class="chips">
+        <span class="chip">Healthy leaf</span>
+        <span class="chip">Disease category #1</span>
+        <span class="chip">Disease category #2</span>
+        <span class="chip">Disease category #3</span>
+        <span class="chip chip--muted">&hellip; edit to match your model</span>
+    </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="section" id="about">
+    <div class="about">
+        <div class="about__copy">
+            <span class="eyebrow">About the Project</span>
+            <h2>Built to explore vision AI in agriculture</h2>
+            <p>
+                Crop Disease AI is an educational project created to study how
+                computer vision and deep learning can help identify plant diseases
+                from ordinary leaf photographs. It pairs a trained image-classification
+                model with a clean, guided interface so anyone can experiment with
+                AI-assisted crop diagnosis.
+            </p>
+            <p>
+                The goal is learning: understanding data, model behavior, confidence,
+                and how AI results can be presented responsibly to real users.
+            </p>
+        </div>
+        <div class="about__panel">
+            <h3>Under the hood</h3>
+            <ul>
+                <li><span>Backend</span><strong>Python &middot; Flask</strong></li>
+                <li><span>Model</span><strong>Deep-learning image classifier</strong></li>
+                <li><span>Input</span><strong>Crop / leaf photograph</strong></li>
+                <li><span>Output</span><strong>Disease + guidance</strong></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== DISCLAIMER ===================== -->
+<section class="section section--tight">
+    <div class="disclaimer" role="note">
+        <span class="disclaimer__ico" aria-hidden="true">&#9888;</span>
+        <p>
+            <strong>Disclaimer:</strong> Predictions are for educational and
+            experimental purposes only and may be inaccurate. They are not a
+            substitute for professional agricultural advice. Always consult a
+            qualified expert before acting on any diagnosis.
+        </p>
+    </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+    <div class="footer__inner">
+        <div class="footer__brand">
+            <span class="brand__text">Crop Disease <strong>AI</strong></span>
+            <p>AI-powered crop disease detection &amp; treatment guidance &mdash; an educational computer-vision project.</p>
+        </div>
+        <div class="footer__meta">
+            <a href="#" class="footer__link" aria-label="Project repository (add your link)">GitHub / Project Link</a>
+            <p class="footer__tech">Built with Python, Flask &amp; TensorFlow/Keras</p>
+            <p class="footer__copy">&copy; <span id="year"></span> Crop Disease AI. For educational use.</p>
+        </div>
+    </div>
+</footer>
 
 <script src="/static/script.js"></script>
 
